@@ -55,13 +55,13 @@ function fakeRepo<T extends { id: number }>(rows: T[]) {
     delete: (where: Row) => {
       const before = rows.length;
       for (let i = rows.length - 1; i >= 0; i--)
-        if (matches(rows[i] as Row, where)) rows.splice(i, 1);
+        if (matches(rows[i], where)) rows.splice(i, 1);
       return Promise.resolve({ affected: before - rows.length });
     },
     update: (where: Row, patch: Partial<T>) => {
       let affected = 0;
       for (const r of rows)
-        if (matches(r as Row, where)) {
+        if (matches(r, where)) {
           Object.assign(r, patch);
           affected++;
         }
