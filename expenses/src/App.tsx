@@ -4,6 +4,8 @@ import { AppShell } from './components/AppShell';
 import { Spinner } from './components/Spinner';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { MonthDetailPage } from './pages/MonthDetailPage';
+import { MonthsPage } from './pages/MonthsPage';
 
 /** Signed-out visitors go to /login?next=<where they were headed>. */
 function RequireAuth() {
@@ -23,8 +25,8 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
         <Route index element={<HomePage />} />
-        <Route path="months" element={<Page title="Months" />} />
-        <Route path="months/:ym" element={<Page title="Month" />} />
+        <Route path="months" element={<MonthsPage />} />
+        <Route path="months/:ym" element={<MonthDetailPage />} />
         <Route path="categories" element={<Page title="Categories" />} />
         <Route path="categories/:name" element={<Page title="Category" />} />
         <Route path="trends" element={<Page title="Trends" />} />
