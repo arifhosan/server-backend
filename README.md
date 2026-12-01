@@ -17,6 +17,8 @@ Steam and PSN sync), and a voice assistant backend for a self-built ESP32 speake
 
 The games dashboard SPA lives in `dashboard/` and ships as its own nginx image (`ghcr.io/arifhosan/server-dashboard`), served at `games.server.arifhosan.me`. See [docs/games-module.md](docs/games-module.md#deploy-runbook).
 
+The expenses SPA lives in `expenses/` and ships as its own nginx image (`ghcr.io/arifhosan/server-expenses`), served at `expense.server.arifhosan.me`. See [docs/expenses-module.md](docs/expenses-module.md).
+
 ## Layout
 
 This repo is one deployable serving several **unrelated** sub-projects. Each

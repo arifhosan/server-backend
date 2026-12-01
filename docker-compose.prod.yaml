@@ -11,6 +11,8 @@
 # The games dashboard is a second service below (nginx, static files).
 # The games module needs its tables first: follow the deploy runbook in
 # docs/games-module.md.
+# The expenses site is a third service (nginx); its tables and data port are in
+# docs/expenses-module.md.
 
 services:
   app:
@@ -80,6 +82,14 @@ services:
       - traefik.http.routers.games-api.middlewares=games-api-strip
       - traefik.http.routers.games-api.service=backend
       - traefik.http.middlewares.games-api-strip.stripprefix.prefixes=/api
+      # expense.server.arifhosan.me/api/* -> same backend, /api prefix stripped.
+      - traefik.http.routers.expense-api.rule=Host(`expense.server.arifhosan.me`) && PathPrefix(`/api`)
+      - traefik.http.routers.expense-api.entrypoints=websecure
+      - traefik.http.routers.expense-api.tls=true
+      - traefik.http.routers.expense-api.tls.certresolver=myresolver
+      - traefik.http.routers.expense-api.middlewares=expense-api-strip
+      - traefik.http.routers.expense-api.service=backend
+      - traefik.http.middlewares.expense-api-strip.stripprefix.prefixes=/api
 
     networks:
       - traefik
@@ -99,6 +109,21 @@ services:
       - traefik.http.routers.games.tls=true
       - traefik.http.routers.games.tls.certresolver=myresolver
       - traefik.http.services.games.loadbalancer.server.port=80
+    networks:
+      - traefik
+
+  # Expenses SPA. expense.server.arifhosan.me/api/* has the longer rule on
+  # the backend (expense-api), so it wins; everything else lands here.
+  expenses:
+    image: ghcr.io/arifhosan/server-expenses:latest
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.expense.rule=Host(`expense.server.arifhosan.me`)
+      - traefik.http.routers.expense.entrypoints=websecure
+      - traefik.http.routers.expense.tls=true
+      - traefik.http.routers.expense.tls.certresolver=myresolver
+      - traefik.http.services.expense.loadbalancer.server.port=80
     networks:
       - traefik
 
