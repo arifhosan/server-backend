@@ -127,7 +127,7 @@ INSERT INTO expense_month (userId, month, income, totalSpending)
 SELECT @uid, STR_TO_DATE(CONCAT('1 ', record_month), '%e %M %Y'),
        COALESCE(income, 0), COALESCE(total_spending, 0)
 FROM monthly_summary
-ON DUPLICATE KEY UPDATE id = id;          -- re-running changes nothing
+ON DUPLICATE KEY UPDATE expense_month.id = expense_month.id;  -- re-running changes nothing
 INSERT INTO expense_item (monthId, userId, label, category, amount, position)
 SELECT em.id, @uid, COALESCE(a.label, ''),
        CASE a.category WHEN 'Invest' THEN 'Investment' ELSE COALESCE(a.category, 'Misc') END,

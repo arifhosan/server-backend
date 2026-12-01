@@ -62,7 +62,7 @@ Run every step in one database session: the checks use the `@uid` variable.
    SELECT @uid, STR_TO_DATE(CONCAT('1 ', record_month), '%e %M %Y'),
           COALESCE(income, 0), COALESCE(total_spending, 0)
    FROM monthly_summary
-   ON DUPLICATE KEY UPDATE id = id;
+   ON DUPLICATE KEY UPDATE expense_month.id = expense_month.id;
    INSERT INTO expense_item (monthId, userId, label, category, amount, position)
    SELECT em.id, @uid, TRIM(a.label),
           CASE TRIM(a.category) WHEN 'Invest' THEN 'Investment' ELSE TRIM(a.category) END,
