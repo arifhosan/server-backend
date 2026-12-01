@@ -30,3 +30,4 @@
   .page-head { margin-bottom: 12px; }
 }
 .small { font-size: 13px; font-weight: 400; }
+.label { display: flex; flex-direction: column; gap: 6px; color: var(--text-label); font-size: 13px; font-weight: 500; }

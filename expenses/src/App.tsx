@@ -2,12 +2,14 @@ import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { useAuth } from './auth/AuthContext';
 import { AppShell } from './components/AppShell';
 import { Spinner } from './components/Spinner';
+import { BigCostsPage } from './pages/BigCostsPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { CategoryDetailPage } from './pages/CategoryDetailPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MonthDetailPage } from './pages/MonthDetailPage';
 import { MonthsPage } from './pages/MonthsPage';
+import { TrendsPage } from './pages/TrendsPage';
 
 /** Signed-out visitors go to /login?next=<where they were headed>. */
 function RequireAuth() {
@@ -31,8 +33,8 @@ export function App() {
         <Route path="months/:ym" element={<MonthDetailPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="categories/:name" element={<CategoryDetailPage />} />
-        <Route path="trends" element={<Page title="Trends" />} />
-        <Route path="big" element={<Page title="Big costs" />} />
+        <Route path="trends" element={<TrendsPage />} />
+        <Route path="big" element={<BigCostsPage />} />
         <Route path="add" element={<Page title="Add" />} />
         <Route path="*" element={<Page title="Not found" />} />
       </Route>

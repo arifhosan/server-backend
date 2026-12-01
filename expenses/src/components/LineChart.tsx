@@ -103,6 +103,14 @@ export function LineChart({ points, series, fillBetween, label }: Props) {
           </div>
         </div>
       </div>
+      <ul className="lc-legend" aria-label="Legend">
+        {series.map((s) => (
+          <li key={s.key}>
+            <i className="swatch" style={{ background: s.color }} />
+            <span>{s.label}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
