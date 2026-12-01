@@ -14,6 +14,7 @@
     "node_modules",
     "dist",
     "dashboard",
+    "expenses",
     "tracker",
     "test",
     "**/*spec.ts"

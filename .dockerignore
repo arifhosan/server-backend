@@ -11,4 +11,5 @@ docker-compose.yaml
 .env.example
 *.md
 dashboard
+expenses
 tracker

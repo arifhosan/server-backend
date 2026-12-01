@@ -23,5 +23,5 @@
     "noImplicitOverride": true,
     "types": ["node", "jest"]
   },
-  "exclude": ["node_modules", "dist", "dashboard", "tracker"]
+  "exclude": ["node_modules", "dist", "dashboard", "expenses", "tracker"]
 }
