@@ -10,6 +10,7 @@ import { RadioModule } from './modules/radio/radio.module';
 import { VoiceModule } from './modules/voice/voice.module';
 import { TokensModule } from './modules/tokens/tokens.module';
 import { GamesModule } from './modules/games/games.module';
+import { ExpensesModule } from './modules/expenses/expenses.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { GamesModule } from './modules/games/games.module';
     VoiceModule,
     TokensModule,
     GamesModule,
+    ExpensesModule,
   ],
   controllers: [AppController, HaController],
   providers: [AppService],
