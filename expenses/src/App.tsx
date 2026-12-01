@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { useAuth } from './auth/AuthContext';
 import { AppShell } from './components/AppShell';
 import { Spinner } from './components/Spinner';
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 
 /** Signed-out visitors go to /login?next=<where they were headed>. */
@@ -21,7 +22,7 @@ export function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
-        <Route index element={<Page title="Home" />} />
+        <Route index element={<HomePage />} />
         <Route path="months" element={<Page title="Months" />} />
         <Route path="months/:ym" element={<Page title="Month" />} />
         <Route path="categories" element={<Page title="Categories" />} />

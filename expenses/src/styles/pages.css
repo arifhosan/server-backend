@@ -1,0 +1,31 @@
+/* shared by every tab */
+.page { display: flex; flex-direction: column; gap: 16px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.page-head h1 { margin: 0; }
+.card {
+  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 18px; min-width: 0;
+}
+.card h2 { margin: 0 0 12px; font-size: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.muted { color: var(--muted); }
+.stat-value.pos, .amount.pos, .pos { color: var(--success); }
+.stat-value.neg, .neg { color: var(--error); }
+.primary-link { font-weight: 600; }
+
+/* item rows: label + category on the left, amount on the right */
+.item-list { list-style: none; margin: 0; padding: 0; }
+.item-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 0; border-top: 1px solid var(--card-border);
+}
+.item-list li:first-child { border-top: 0; }
+.item-main { display: flex; flex-direction: column; min-width: 0; }
+.item-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-cat, .item-sub { color: var(--muted); font-size: 12px; }
+.amount { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 719px) {
+  .card { padding: 14px; }
+  .page-head { margin-bottom: 12px; }
+}
