@@ -2,6 +2,8 @@ import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { useAuth } from './auth/AuthContext';
 import { AppShell } from './components/AppShell';
 import { Spinner } from './components/Spinner';
+import { CategoriesPage } from './pages/CategoriesPage';
+import { CategoryDetailPage } from './pages/CategoryDetailPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MonthDetailPage } from './pages/MonthDetailPage';
@@ -27,8 +29,8 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="months" element={<MonthsPage />} />
         <Route path="months/:ym" element={<MonthDetailPage />} />
-        <Route path="categories" element={<Page title="Categories" />} />
-        <Route path="categories/:name" element={<Page title="Category" />} />
+        <Route path="categories" element={<CategoriesPage />} />
+        <Route path="categories/:name" element={<CategoryDetailPage />} />
         <Route path="trends" element={<Page title="Trends" />} />
         <Route path="big" element={<Page title="Big costs" />} />
         <Route path="add" element={<Page title="Add" />} />
