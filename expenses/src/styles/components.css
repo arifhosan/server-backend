@@ -1,0 +1,48 @@
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--muted);
+}
+.state h2 { margin: 0; font-size: 16px; color: var(--text); }
+.state p { margin: 0; }
+.state-error h2 { color: var(--error); }
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--card-border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* range toggle (from game.css) */
+.range-group { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--bg); border: 1px solid var(--card-border); }
+.range-seg { font: inherit; font-size: 13px; font-weight: 500; border: 0; border-radius: 6px; padding: 0 12px; min-height: 44px; cursor: pointer; background: transparent; color: var(--muted); }
+.range-seg[aria-pressed='true'] { background: var(--selected); color: var(--text); }
+/* stat cards (from overview.css) */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.stat {
+  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.stat-label, .stat .muted { font-size: 13px; }
+.stat-label { color: var(--muted); }
+.stat-value { font-family: var(--font-display); font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 719px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { padding: 14px; }
+  .stat-value { font-size: 24px; }
+}
