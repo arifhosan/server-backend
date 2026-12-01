@@ -42,7 +42,13 @@ export const savingsRate = (m: Month): number | null => (m.income > 0 ? saved(m)
 export const basicCost = (m: Month) => m.spent - itemsTotal(m);
 export const latest = (months: Month[]): Month | undefined => months[months.length - 1];
 
-/** 'YYYY-MM' n months before ym. */
+/** Month key on the wire. */
+export const YM_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/** This month in UTC, as the backend counts it. */
+export const currentYm = () => new Date().toISOString().slice(0, 7);
+
+/** 'YYYY-MM' moved by n months (negative = back). */
 export function shiftYm(ym: string, n: number): string {
   const [y, m] = ym.split('-').map(Number);
   const idx = y * 12 + (m - 1) + n;

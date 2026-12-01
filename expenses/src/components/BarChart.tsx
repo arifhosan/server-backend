@@ -62,7 +62,7 @@ export function BarChart({ bars, label, signed }: Props) {
           </div>
           <div className="lc-x" aria-hidden="true">
             {bars.map((b, idx) => (
-              <span key={b.x}>{idx % every === 0 || idx === bars.length - 1 ? xLabel(b.x) : ''}</span>
+              <span key={b.x}>{(bars.length - 1 - idx) % every === 0 ? xLabel(b.x) : ''}</span>
             ))}
           </div>
         </div>

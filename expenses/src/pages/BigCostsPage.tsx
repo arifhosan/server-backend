@@ -8,6 +8,7 @@ import { getPref, setPref } from '../lib/prefs';
 import { useMonths } from '../lib/useMonths';
 import '../styles/pages.css';
 import '../styles/trends.css';
+import '../styles/add.css';
 
 const DEFAULT_THRESHOLD = 500;
 const DEFAULT_HIDE = 'BD, Bangladesh';

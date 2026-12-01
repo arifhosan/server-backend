@@ -98,7 +98,7 @@ export function LineChart({ points, series, fillBetween, label }: Props) {
           </svg>
           <div className="lc-x" aria-hidden="true">
             {points.map((p, idx) => (
-              <span key={p.x}>{idx % every === 0 || idx === points.length - 1 ? formatMonth(p.x, 'short') : ''}</span>
+              <span key={p.x}>{(points.length - 1 - idx) % every === 0 ? formatMonth(p.x, 'short') : ''}</span>
             ))}
           </div>
         </div>

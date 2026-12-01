@@ -108,3 +108,25 @@ describe('derive', () => {
     expect(t[0].share).toBe(0);
   });
 });
+
+describe('month keys', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('currentYm is the UTC month', async () => {
+    const { currentYm } = await import('./derive');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-31T23:30:00Z'));
+    expect(currentYm()).toBe('2026-12');
+  });
+
+  it('shiftYm crosses years', async () => {
+    const { shiftYm } = await import('./derive');
+    expect(shiftYm('2026-12', 1)).toBe('2027-01');
+    expect(shiftYm('2026-01', -1)).toBe('2025-12');
+  });
+
+  it('YM_RE accepts only YYYY-MM', async () => {
+    const { YM_RE } = await import('./derive');
+    expect(['2026-10', '2026-1', '2026-13', 'x'].map((s) => YM_RE.test(s))).toEqual([true, false, false, false]);
+  });
+});

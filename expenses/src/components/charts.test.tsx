@@ -100,3 +100,12 @@ it('categoryColor is stable', () => {
   expect(categoryColor('Travel')).toBe(categoryColor('Travel'));
   expect(categoryColor('Travel')).toMatch(/^#[0-9a-f]{6}$/i);
 });
+
+it('axis labels are evenly spaced back from the newest month, so the last two never collide', () => {
+  const points = Array.from({ length: 24 }, (_, i) => ({ x: `20${25 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`, series: { income: 1, spent: 1 } }));
+  const { container } = render(<LineChart points={points} series={SERIES} label="x" />);
+  const labelled = [...container.querySelectorAll('.lc-x > span')].map((s, i) => (s.textContent ? i : -1)).filter((i) => i >= 0);
+  const gaps = labelled.slice(1).map((v, i) => v - labelled[i]);
+  expect(labelled[labelled.length - 1]).toBe(23);
+  expect(new Set(gaps).size).toBe(1);
+});
