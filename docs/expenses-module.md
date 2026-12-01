@@ -117,4 +117,19 @@ Public host: `expense.server.arifhosan.me/api/*` (Traefik strips `/api`).
 
 ## Deploy runbook
 
-Filled in when deployed.
+As run on 2026-12-01 (first deploy):
+
+1. Backup of the legacy tables as JSON: `~/backups/expenses-2026-12-01.json` on the server
+   (node + mysql2 inside the backend container, DB settings from its environment).
+2. Pre-checks, `CREATE TABLE`s, port and every verification above, in one session, run the
+   same way. Result: 78/78 months, 294/294 items, all sums equal, per-month differences 0.
+3. Push to `master` builds `server-backend` and `server-expenses` (`.github/workflows/expenses-image.yml`).
+4. The live stack file is Portainer's own copy (`portainer_data/_data/compose/34/docker-compose.yml`,
+   values inline, network `traefik_network`), not `docker-compose.prod.yaml`. Back it up, add the
+   `expense-api` labels to `app` and the `expenses` service (see `docker-compose.prod.yaml`), then
+   `sudo docker compose -p backend-api -f <that file> pull && ... up -d`.
+5. Check: `expense.server.arifhosan.me/` answers 200, `/api/expenses/months` answers 401 without a
+   session, and `games.server.arifhosan.me` still loads.
+
+Later deploys only need step 3 and a stack redeploy (pull). Grafana's Expenses dashboard can be
+stopped; the legacy tables stay as a read-only backup.
