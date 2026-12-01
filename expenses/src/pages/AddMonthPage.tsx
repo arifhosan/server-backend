@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { api, ApiError, json } from '../api/client';
 import type { CategoryOut, MonthOut, PutMonthBody } from '../api/types';
 import { CategoryPicker } from '../components/CategoryPicker';
+import { ErrorState } from '../components/ErrorState';
 import { ManageCategories } from '../components/ManageCategories';
 import { Spinner } from '../components/Spinner';
 import { YM_RE, currentYm, shiftYm } from '../lib/derive';
@@ -33,6 +34,8 @@ export function AddMonthPage() {
 
   const cats = useApi<CategoryOut[]>('/expenses/categories');
   const [loaded, setLoaded] = useState<{ ym: string; exists: boolean } | null>(null);
+  const [loadError, setLoadError] = useState<{ ym: string; error: ApiError } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [income, setIncome] = useState('');
   const [spent, setSpent] = useState('');
   const [note, setNote] = useState('');
@@ -59,10 +62,28 @@ export function AddMonthPage() {
     api<MonthOut>(`/expenses/months/${ym}`, { signal: ctl.signal }).then(fill, (e) => {
       if (ctl.signal.aborted) return;
       if (e instanceof ApiError && e.status === 404) fill(null);
-      else setServerError(e instanceof ApiError ? e.message : 'Could not load this month.');
+      // Never fall back to an empty form here: saving it would replace the month we could not read.
+      else setLoadError({ ym, error: e instanceof ApiError ? e : new ApiError(0, 'Could not load this month.') });
     });
     return () => ctl.abort();
-  }, [ym]);
+  }, [ym, attempt]);
+
+  // Closing or reloading the tab with unsaved changes asks first.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  /** After a category rename, rows in this form follow it, so Save does not write the old name back. */
+  const renamed = (from: string, to: string) => {
+    setRows((rs) => rs.map((r) => (r.category === from ? { ...r, category: to } : r)));
+    cats.reload();
+  };
 
   const change = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);
@@ -161,7 +182,15 @@ export function AddMonthPage() {
         </button>
       </div>
 
-      {loaded?.ym !== ym && !serverError ? (
+      {loadError?.ym === ym ? (
+        <ErrorState
+          error={loadError.error}
+          onRetry={() => {
+            setLoadError(null);
+            setAttempt((a) => a + 1);
+          }}
+        />
+      ) : loaded?.ym !== ym ? (
         <Spinner />
       ) : (
         <form className="page add-form" onSubmit={(e) => void save(e)} noValidate aria-label="Month">
@@ -238,7 +267,7 @@ export function AddMonthPage() {
             </label>
           </section>
 
-          {manage && <ManageCategories categories={cats.data ?? []} onRenamed={cats.reload} />}
+          {manage && <ManageCategories categories={cats.data ?? []} onRenamed={renamed} />}
 
           <section className="card summary" aria-label="Summary">
             <dl data-testid="summary">

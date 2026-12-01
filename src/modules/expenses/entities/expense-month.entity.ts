@@ -17,8 +17,8 @@ export class ExpenseMonth {
   @Column()
   userId: number;
 
-  /** Always the 1st of the month, 'YYYY-MM-01'. */
-  @Column({ type: 'date' })
+  /** Always the 1st of the month, 'YYYY-MM-01'. Read in UTC: mysql2 returns DATE as UTC midnight. */
+  @Column({ type: 'date', utc: true })
   month: string;
 
   @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })

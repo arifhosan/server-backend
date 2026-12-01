@@ -8,11 +8,10 @@ describe('parseAmount', () => {
     ['12.5', 12.5],
     ['-40', -40],
     [' 3 425,86 ', 3425.86],
-    ['1.005', 1.01],
     ['0', 0],
   ])('%s -> %s', (s, n) => expect(parseAmount(s)).toBe(n));
 
-  it.each(['', 'abc', '1,2,3', '--4', '4-', '1.2.3,4,5', '.'])('rejects %j', (s) => expect(parseAmount(s)).toBeNull());
+  it.each(['', 'abc', '1,2,3', '--4', '4-', '1.2.3,4,5', '.', '1.234', '12,345', '1.005', '1.234,567'])('rejects %j', (s) => expect(parseAmount(s)).toBeNull());
 });
 
 describe('formatMoney', () => {

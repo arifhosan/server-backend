@@ -3,7 +3,7 @@ import { api, ApiError, json } from '../api/client';
 import type { CategoryOut } from '../api/types';
 
 /** Rename a category across all of the user's costs. Renaming into an existing name merges the two. */
-export function ManageCategories({ categories, onRenamed }: { categories: CategoryOut[]; onRenamed: () => void }) {
+export function ManageCategories({ categories, onRenamed }: { categories: CategoryOut[]; onRenamed: (from: string, to: string) => void }) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [busy, setBusy] = useState(false);
@@ -26,7 +26,7 @@ export function ManageCategories({ categories, onRenamed }: { categories: Catego
       setMsg(`Done: ${r.moved} item${r.moved === 1 ? '' : 's'} now in "${target}".`);
       setFrom('');
       setTo('');
-      onRenamed();
+      onRenamed(from, target);
     } catch (e) {
       setMsg(e instanceof ApiError ? e.message : 'Could not rename. Try again.');
     } finally {

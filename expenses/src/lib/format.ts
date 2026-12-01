@@ -35,6 +35,7 @@ export function formatPercent(r: number | null): string {
 /**
  * Reads what people type on any keyboard: "1.234,56", "1,234.56", "12,5", "-40".
  * With both separators the last one is the decimal point; a lone one is the decimal point.
+ * At most two decimals: "1.234" is refused rather than guessed.
  * Returns null for anything else.
  */
 export function parseAmount(input: string): number | null {
@@ -52,6 +53,7 @@ export function parseAmount(input: string): number | null {
     if (s.split(',').length > 2) return null;
     s = s.replace(',', '.');
   } else if (s.split('.').length > 2) return null;
-  if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+  // More than two decimals is a thousands separator on some keyboard ("1.234"): ambiguous, so refuse it.
+  if (!/^-?\d+(\.\d{1,2})?$/.test(s)) return null;
   return round2(Number(s));
 }

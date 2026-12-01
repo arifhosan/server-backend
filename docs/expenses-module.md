@@ -37,10 +37,19 @@ Undo (the tables only hold ported or new data): `DROP TABLE expense_item, expens
 
 ## Port of the legacy data
 
-1. Lengths must fit the new columns (category <= 50, label <= 100):
+Run every step in one database session: the checks use the `@uid` variable.
+
+1. Pre-checks. All must hold, or the new site would refuse to save the month
+   these rows are in (labels and categories need text, amounts cannot be 0):
 
    ```sql
-   SELECT MAX(CHAR_LENGTH(category)), MAX(CHAR_LENGTH(label)) FROM additional_expenses;
+   SELECT MAX(CHAR_LENGTH(category)), MAX(CHAR_LENGTH(label)) FROM additional_expenses;  -- <= 50, <= 100
+   SELECT COUNT(*) FROM additional_expenses
+    WHERE label IS NULL OR TRIM(label) = '' OR category IS NULL OR TRIM(category) = ''
+       OR amount IS NULL OR amount = 0 OR ABS(amount) > 1000000;                         -- 0
+   SET lc_time_names = 'en_US';  -- %M below reads English month names
+   SELECT COUNT(*) FROM monthly_summary
+    WHERE STR_TO_DATE(CONCAT('1 ', record_month), '%e %M %Y') IS NULL;                    -- 0
    ```
 
 2. Port, for the owner's user id. Look the id up at run time, never commit an
@@ -55,8 +64,8 @@ Undo (the tables only hold ported or new data): `DROP TABLE expense_item, expens
    FROM monthly_summary
    ON DUPLICATE KEY UPDATE id = id;
    INSERT INTO expense_item (monthId, userId, label, category, amount, position)
-   SELECT em.id, @uid, COALESCE(a.label, ''),
-          CASE a.category WHEN 'Invest' THEN 'Investment' ELSE COALESCE(a.category, 'Misc') END,
+   SELECT em.id, @uid, TRIM(a.label),
+          CASE TRIM(a.category) WHEN 'Invest' THEN 'Investment' ELSE TRIM(a.category) END,
           a.amount, a.id
    FROM additional_expenses a
    JOIN monthly_summary ms ON ms.id = a.month_id
@@ -77,7 +86,19 @@ Undo (the tables only hold ported or new data): `DROP TABLE expense_item, expens
 
    Also `0` from each of:
    `SELECT COUNT(*) FROM expense_month WHERE month IS NULL`,
-   `SELECT COUNT(*) FROM expense_item WHERE category = 'Invest'`.
+   `SELECT COUNT(*) FROM expense_item WHERE category = 'Invest'`,
+   and this per-month comparison (items attached to the wrong month would pass the totals above):
+
+   ```sql
+   SELECT COUNT(*) FROM monthly_summary ms
+   JOIN expense_month em ON em.userId = @uid
+     AND em.month = STR_TO_DATE(CONCAT('1 ', ms.record_month), '%e %M %Y')
+   WHERE em.income <> ms.income OR em.totalSpending <> ms.total_spending
+      OR (SELECT COUNT(*) FROM additional_expenses a WHERE a.month_id = ms.id)
+         <> (SELECT COUNT(*) FROM expense_item i WHERE i.monthId = em.id)
+      OR COALESCE((SELECT SUM(amount) FROM additional_expenses a WHERE a.month_id = ms.id), 0)
+         <> COALESCE((SELECT SUM(amount) FROM expense_item i WHERE i.monthId = em.id), 0);  -- 0
+   ```
 
 ## Routes
 

@@ -11,7 +11,7 @@ interface Call {
 }
 
 /** Backend with the given months and categories; records every call. */
-function backend(opts: { months?: MonthOut[]; categories?: { category: string; count: number }[]; putStatus?: number; putDelay?: boolean } = {}) {
+function backend(opts: { months?: MonthOut[]; categories?: { category: string; count: number }[]; putStatus?: number; putDelay?: boolean; getStatus?: number } = {}) {
   const months = new Map((opts.months ?? []).map((m) => [m.month, m]));
   let categories = opts.categories ?? [{ category: 'Travel', count: 2 }, { category: 'Invest', count: 7 }, { category: 'Investment', count: 28 }];
   const calls: Call[] = [];
@@ -26,6 +26,7 @@ function backend(opts: { months?: MonthOut[]; categories?: { category: string; c
       calls.push({ method, url, body });
       const ym = url.match(/^\/api\/expenses\/months\/(\d{4}-\d{2})$/)?.[1];
       if (method === 'GET' && url === '/api/expenses/categories') return reply(200, categories);
+      if (method === 'GET' && ym && opts.getStatus) return reply(opts.getStatus, { message: 'Internal server error' });
       if (method === 'GET' && ym) return months.has(ym) ? reply(200, months.get(ym)) : reply(404, { message: `No data for ${ym}` });
       if (method === 'PUT' && ym) {
         if (opts.putDelay) await gate;
@@ -234,5 +235,43 @@ describe('AddMonthPage', () => {
     await user.click(screen.getByRole('button', { name: 'Save month' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
     expect((calls.find((c) => c.method === 'PUT')!.body as { items: { category: string }[] }).items[0].category).toBe('Education');
+  });
+
+  it('a month that fails to load shows an error with retry, never an empty form that could overwrite it', async () => {
+    backend({ months: [OCT], getStatus: 500 });
+    open('/add?month=2026-10');
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save month' })).toBeNull();
+    expect(screen.queryByLabelText('Income')).toBeNull();
+  });
+
+  it('warns before the tab is closed or reloaded with unsaved changes', async () => {
+    backend();
+    open('/add');
+    const user = userEvent.setup();
+    await screen.findByRole('heading', { name: 'December 2026' });
+    const clean = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(clean);
+    expect(clean.defaultPrevented).toBe(false);
+    await user.type(screen.getByLabelText('Income'), '1');
+    const dirty = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(dirty);
+    expect(dirty.defaultPrevented).toBe(true);
+  });
+
+  it('a rename also renames that category in the rows being edited', async () => {
+    const { calls } = backend({ months: [month('2026-10', '1', '1', [['ETF', 'Invest', '100.00']])] });
+    open('/add?month=2026-10');
+    const user = userEvent.setup();
+    await waitFor(() => expect((screen.getByLabelText('Category 1') as HTMLSelectElement).value).toBe('Invest'));
+    await user.click(screen.getByRole('button', { name: 'Manage categories' }));
+    await user.selectOptions(screen.getByLabelText('Category to rename'), 'Invest');
+    await user.type(screen.getByLabelText('New name'), 'Investment');
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await user.click(screen.getByRole('button', { name: 'Rename' }));
+    await waitFor(() => expect((screen.getByLabelText('Category 1') as HTMLSelectElement).value).toBe('Investment'));
+    await user.click(screen.getByRole('button', { name: 'Save month' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
+    expect((calls.find((c) => c.method === 'PUT')!.body as { items: { category: string }[] }).items[0].category).toBe('Investment');
   });
 });
